@@ -1,0 +1,19 @@
+{
+  "name": "157-express",
+  "version": "1.0.0",
+  "description": "Express core concept clear at here ",
+  "keywords": [
+    "expres",
+    "chai"
+  ],
+  "license": "ISC",
+  "author": "Akshay Sonava",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
