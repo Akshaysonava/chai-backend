@@ -32,7 +32,6 @@ let nextId = 1;
 
 // add a new data 
 app.post("/teas", (req, res) => {
-   logger.info("A post request is made to add a new tea ")
   const { name, price } = req.body;
   const newTea = { id: nextId++, name, price };
   teaData.push(newTea);
