@@ -31,7 +31,19 @@ const userSchema = new Schema(
             type: String, //cloudinary url
             required: true
         },
-
+        watchHistory: [
+            {
+                type: Schema.Types.ObjectId,
+                ref: "Video"
+            }
+        ],
+        password : {
+            type: String,
+            required: [true, "password is required"]
+        },
+        refreshToken : {
+            type : String
+        }
     },
     {
         timestamps : true
