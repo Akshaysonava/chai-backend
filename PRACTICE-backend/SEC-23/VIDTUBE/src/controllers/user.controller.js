@@ -26,7 +26,7 @@ const registerUser = asyncHandler(async (req, res) => {
     throw new ApiError(400, "User with email or useranme already exists ");
   }
 
-  console.warn("ErrorHere ",req.files);
+  // console.warn("ErrorHere ",req.files); this always generate nullprototype
   const avatarLocalPath = req.files?.avatar[0]?.path;
   const coverImageLocalPath = req.files?.coverImage[0]?.path;
 
