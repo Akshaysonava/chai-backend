@@ -1,6 +1,6 @@
 import multer from "multer";
 import path from "path";
-import crypto from "crypto"
+
 
 const storage = multer.diskStorage({
     destination: function (req, res, cb) {
@@ -8,12 +8,10 @@ const storage = multer.diskStorage({
     },
     filename: function 
     (req, file, cb) {
-        const uniqueName = crypto.randomUUID();
-        const extention = path.extname(file.originalname); 
-        cb(null, uniqueName + extention)
-    }
-})
+        cb(null, file.fieldname + "-" + Date.now() + path.extname(file.originalname));
+    },
+});
 
 export const upload = multer({
-    storage
+    storage,
 })
