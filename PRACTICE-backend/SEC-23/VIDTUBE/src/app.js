@@ -20,6 +20,7 @@ app.use(cookieParser());
 // import routes
 import healthcheckRoutes from "./routes/healthcheck.routes.js"
 import userRouter from "./routes/user.routes.js"
+import { errorHandler } from "./middlewares/error.middleware.js";
 
 
 //  routes
@@ -27,4 +28,6 @@ import userRouter from "./routes/user.routes.js"
 app.use("/api/v1/healthcheck", healthcheckRoutes)
 app.use("/api/v1/users", userRouter)
 
+
+// app.use(errorHandler)
 export { app };

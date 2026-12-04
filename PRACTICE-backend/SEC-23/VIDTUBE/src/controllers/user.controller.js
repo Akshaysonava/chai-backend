@@ -22,17 +22,37 @@ const registerUser = asyncHandler( async (req, res,) => {
         throw new ApiError(400, "User with email or useranme already exists ")
     }
     
-    const avatarLocalPath = req.files?.avatar[0]?.path
-    const coverIamgeLocalPath = req.files?.coverIamge[0]?.path
+    console.warn(req.files);
+    
+    const avatarLocalPath = req.files?.avatar?.[0]?.path
+    const coverIamgeLocalPath = req.files?.coverIamge?.[0]?.path
 
     if(!avatarLocalPath){
         throw new ApiError(400, "Avatar file is missing ")
     }
 
-    const avatar = await uploadOnCoudinary(avatarLocalPath)
-    let coverIamge =  ""
-    if(coverIamgeLocalPath){
-        coverIamge = await uploadOnCoudinary(coverIamge)
+    // const avatar = await uploadOnCoudinary(avatarLocalPath)
+    // let coverIamge =  ""
+    // if(coverIamgeLocalPath){
+    //     coverIamge = await uploadOnCoudinary(coverIamge)
+    // } 
+
+    let avatar;
+    try {
+        avatar = await uploadOnCoudinary(avatarLocalPath)
+        console.log("Uploaded avatar", avatar);  
+    } catch (error) {
+        console.log("Error uploading avatar ", error);
+        throw new ApiError(500, "Failed to upload avaatar")        
+    }
+
+     let coverIamge;
+    try {
+        coverIamge = await uploadOnCoudinary(coverIamgeLocalPath)
+        console.log("Uploaded coverImage ", coverIamge);  
+    } catch (error) {
+        console.log("Error uploading coverImage ", error);
+        throw new ApiError(500, "Failed to upload coverImage ")        
     }
 
     const user = await User.create({
