@@ -51,32 +51,30 @@ const publishAVideo = asyncHandler(async (req, res) => {
     console.log("Error uploading thumbnail ", error);
     throw new ApiError(500, "Failed to upload thumbNaill ");
   }
-try {
-    
-      const video = await Video.create({
-        title,
-        description,
-        views,
-        duration,
-        videoFile: videoFile.url,
-        thumbnail: thumbnail?.url || "",
-        isPublished: true
-      });
-    
-      const uploadedVideo = await Video.findById(video._id);
-    
-      if (!uploadedVideo) {
-        throw new ApiError(500, "Something went wrong  while Publish a Video  ");
-      }
-    
-       return res
-            .status(201)
-            .json(new ApiResponse(200, uploadedVideo, "Video Publish successfully "));
-    
-} catch (error) {
-     console.log("Publish Video  failed", error);
+  try {
+    const video = await Video.create({
+      title,
+      description,
+      views,
+      duration,
+      videoFilePublicId: videoFile.public_id,
+      videoFile: videoFile.url,
+      thumbnail: thumbnail?.url || "",
+      isPublished: true,
+    });
 
-     
+    const uploadedVideo = await Video.findById(video._id);
+
+    if (!uploadedVideo) {
+      throw new ApiError(500, "Something went wrong  while Publish a Video  ");
+    }
+
+    return res
+      .status(201)
+      .json(new ApiResponse(200, uploadedVideo, "Video Publish successfully "));
+  } catch (error) {
+    console.log("Publish Video  failed", error);
+
     if (videoFile) {
       await deleteFromCloudinary(videoFile.public_id);
     }
@@ -91,85 +89,134 @@ try {
       500,
       "Something went wrong while publish a video and video  were deleted "
     );
-}
-
+  }
 });
 
 const getVideoById = asyncHandler(async (req, res) => {
-    const { videoId } = req.params
-    //TODO: get video by id
+  const { videoId } = req.params;
+  //TODO: get video by id
 
-    if(!videoId){
-      throw new ApiError(400, "VideoId Is must be provided ")
-    }
+  if (!videoId) {
+    throw new ApiError(400, "VideoId Is must be provided ");
+  }
 
-      // Validate MongoDB ObjectId
+  // Validate MongoDB ObjectId
   if (!mongoose.isValidObjectId(videoId)) {
     throw new ApiError(400, "Invalid VideoId");
   }
 
+  const videoFound = await Video.findById(videoId);
 
-     const videoFound = await Video.findById(videoId);
-    
-      if (!videoFound) {
-        throw new ApiError(400, "video this videoId has not present   ");
-      }
+  if (!videoFound) {
+    throw new ApiError(400, "video this videoId has not present   ");
+  }
 
-      if (!videoFound.isPublished) {
-        throw new ApiError(400, "video this videoId is not published yet  ");
-      }
+  if (!videoFound.isPublished) {
+    throw new ApiError(400, "video this videoId is not published yet  ");
+  }
 
-      return res.status(200)
-      .json(new ApiResponse(200, videoFound, "Video Found successfully"))
-
-})
+  return res
+    .status(200)
+    .json(new ApiResponse(200, videoFound, "Video Found successfully"));
+});
 
 const updateVideo = asyncHandler(async (req, res) => {
-      const { videoId } = req.params
+  const { videoId } = req.params;
   //TODO: update video details like title, description, thumbnail
 
-     if(!videoId){
-      throw new ApiError(400, "VideoId Is must be provided ")
-    }
-    
+  if (!videoId) {
+    throw new ApiError(400, "VideoId Is must be provided ");
+  }
 
-    // Validate MongoDB ObjectId
+  // Validate MongoDB ObjectId
+  if (!mongoose.isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid VideoId");
+  }
+
+  const videoPath = req.file?.path;
+
+  if (!videoPath) {
+    throw new ApiError(400, "file is require ");
+  }
+
+  const videoFile = await uploadOnCoudinary(videoPath);
+
+  if (!videoFile.url) {
+    throw new ApiError(500, "Somthing went wrong wihle uploading videoFile");
+  }
+
+  const video = await Video.findByIdAndUpdate(
+    videoId,
+    {
+      $set: {
+        videoFile: videoFile.url,
+      },
+    },
+    {
+      new: true,
+    }
+  );
+
+  res
+    .status(200)
+    .json(new ApiResponse(200, video, "Your video is upadated sucessfully "));
+});
+
+const deleteVideo = asyncHandler(async (req, res) => {
+  const { videoId } = req.params;
+  //TODO: delete video
+
+   if (!videoId) {
+    throw new ApiError(400, "VideoId Is must be provided ");
+  }
+
+  // Validate MongoDB ObjectId
   if (!mongoose.isValidObjectId(videoId)) {
     throw new ApiError(400, "Invalid VideoId");
   }
 
 
+   // Find video in MongoDB
+  const video = await Video.findById(videoId);
 
-  const videoPath = req.file?.path
-
-  if(!videoPath){
-    throw new ApiError(400, "file is require ")
+  if (!video) {
+    throw new ApiError(404, "Video not found");
   }
 
-  const videoFile = await uploadOnCoudinary(videoPath)
-
-  if(!videoFile.url){
-     throw new ApiError(500, "Somthing went wrong wihle uploading videoFile");
+  // Delete video from Cloudinary
+  const videoDelete = await deleteFromCloudinary(
+    video.videoFilePublicId,  "image"
+  );
+  
+  
+  if (!videoDelete || videoDelete.result !== "ok") {
+    throw new ApiError(
+      500,
+      "Something went wrong while deleting video from Cloudinary"
+    );
   }
+  
+  // Delete video record from MongoDB
+  await Video.findByIdAndDelete(videoId);
+  
+//   // additoinal
+// console.log("PUBLIC ID:", response.public_id);
+// console.log("RESOURCE TYPE:", response.resource_type);
+// console.log("FORMAT:", response.format);
 
-   const video = await Video.findByIdAndUpdate(
-      videoId,
-      {
-        $set: {
-          videoFile: videoFile.url,
-        },
-      },
-      {
-        new: true,
-      }
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      video,
+      "Video deleted successfully"
     )
+  );
+  
 
-    res
-    .status(200)
-    .json( new ApiResponse(200, video, "Your video is upadated sucessfully "))
+});
 
-})
-
+ 
+   
 
 
-export { publishAVideo, getVideoById, updateVideo };
+export { publishAVideo, getVideoById, updateVideo, deleteVideo };
