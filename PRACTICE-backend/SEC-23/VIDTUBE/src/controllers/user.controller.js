@@ -74,7 +74,7 @@ const registerUser = asyncHandler(async (req, res) => {
       .status(201)
       .json(new ApiResponse(200, createduser, "User Register successfully "));
   } catch (error) {
-    console.log("User Creatin Failed");
+    console.log("User creation  failed", error);
 
     if (avatar) {
       await deleteFromCloudinary(avatar.public_id);
