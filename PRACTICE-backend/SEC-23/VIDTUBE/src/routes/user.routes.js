@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { loginUser, registerUser } from "../controllers/user.controller.js";
+import { byRefreshTokenGenrateNewAccessToken, loginUser, registerUser } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middlewares.js"
 
 const router  = Router()
@@ -18,5 +18,7 @@ router.route("/register").post(
     registerUser)
 
 router.route("/login").get(loginUser)
+
+router.route("/genNewAccessToken").get(byRefreshTokenGenrateNewAccessToken)
 
 export default router

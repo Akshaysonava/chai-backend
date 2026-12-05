@@ -168,6 +168,10 @@ const loginUser = asyncHandler(async (req, res) => {
     );
 });
 
+// const logoutUser = asyncHandler( async (req, res) = {
+
+// })
+
 const byRefreshTokenGenrateNewAccessToken = asyncHandler( async (req, res )  => {
   
  const incomingRefreshToken =  req.cookies.refreshToken || req.body.refreshToken
