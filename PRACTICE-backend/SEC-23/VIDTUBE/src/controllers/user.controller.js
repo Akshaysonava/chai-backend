@@ -298,12 +298,62 @@ if (existingUser) {
 })
 
 const updateUserAvatar  = asyncHandler( async (req, res ) => {
-  
+  const avatarLocalPath = req.file?.path
+
+  if(!avatarLocalPath){
+    throw new ApiError(400, "File is required ")
+  }
+
+   const avatar = await uploadOnCoudinary(avatarLocalPath)
+
+   if(!avatar.url) {
+    throw new ApiError(500, "Somthing went wrong wihle uploading avaatar")
+   }
+
+   const user = await User.findByIdAndUpdate(
+    req.user?._id,
+    {
+      $set : {
+        avatar: avatar.url
+      }
+    },
+    {
+      new: true
+    }
+   ).select("-password -refreshToken")
+
+   res.status(200).json(new ApiResponse(200, user, "Avatar updated Succesfully"))
+
 })
 
 
 const  upadateUserCoverImage  = asyncHandler( async (req, res ) => {
-  
+  const coverImageLocalPath = req.file?.path
+
+  if(!coverImageLocalPath){
+    throw new ApiError(400, "File is required ")
+  }
+
+   const coverImage = await uploadOnCoudinary(coverImageLocalPath)
+
+   if(!coverImage.url) {
+    throw new ApiError(500, "Somthing went wrong wihle uploading avaatar")
+   }
+
+   const user = await User.findByIdAndUpdate(
+    req.user?._id,
+    {
+      $set : {
+        coverImage: coverImage.url
+      }
+    },
+    {
+      new: true
+    }
+   ).select("-password -refreshToken")
+
+   res.status(200).json(new ApiResponse(200, user, "coverImage updated Succesfully"))
+
 })
 
 export { registerUser, loginUser, byRefreshTokenGenrateNewAccessToken, logoutUser , changeCurrentPassword, getCurrentUser, upadateUserCoverImage , updateAccountDetails , updateUserAvatar   };
