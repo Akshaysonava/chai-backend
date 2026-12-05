@@ -126,7 +126,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
   // check user is thier or not
   const user = await User.findOne({
-    $or: [{ username }, { email }],
+    $and: [{ username }, { email }],
   });
 
   if (!user) {
@@ -268,20 +268,29 @@ const updateAccountDetails  = asyncHandler( async (req, res ) => {
     throw new ApiError(400, "Fullname and useranme si required ")
   }
 
+
+  // This code check exist email and update it (AI)
+  const existingUser = await User.findOne({
+  email,
+  _id: { $ne: req.user._id }
+});
+
+if (existingUser) {
+  throw new ApiError(409, "Email already exists");
+}
+
   const user = await User.findByIdAndUpdate(
     req.user?._id,
     {
       $set: {
         fullname,
-        email: email
+        email
       }
     },
-    { new: true }
+    { new: true, runValidators: true }
   ).select("-password -refreshToken")
 
-  user.fullname = fullname
-  user.email = email
-  await user.save({ validateBeforeSave : false })
+
 
 
   return res.status(200).json(new ApiResponse(200, user, "account details updated successfully "))
