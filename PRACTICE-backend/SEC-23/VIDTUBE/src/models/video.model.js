@@ -29,7 +29,7 @@ const videoSchema = new Schema({
         },
     isPublished: {
             type: Boolean,
-            default: 0
+            default: false
         },
         owner: {
             type: Schema.Types.ObjectId,
