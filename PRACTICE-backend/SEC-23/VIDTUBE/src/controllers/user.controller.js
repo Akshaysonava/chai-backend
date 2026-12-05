@@ -237,5 +237,25 @@ const byRefreshTokenGenrateNewAccessToken = asyncHandler( async (req, res )  => 
  }
 })
 
+const changeCurrentPassword = asyncHandler( async (req, res ) => {
+  
+})
 
-export { registerUser, loginUser, byRefreshTokenGenrateNewAccessToken, logoutUser };
+const getCurrentUser = asyncHandler( async (req, res ) => {
+  
+})
+
+const updateAccountDetails  = asyncHandler( async (req, res ) => {
+  
+})
+
+const updateUserAvatar  = asyncHandler( async (req, res ) => {
+  
+})
+
+
+const  upadateUserCoverImage  = asyncHandler( async (req, res ) => {
+  
+})
+
+export { registerUser, loginUser, byRefreshTokenGenrateNewAccessToken, logoutUser , changeCurrentPassword, getCurrentUser, upadateUserCoverImage , updateAccountDetails , updateUserAvatar   };
