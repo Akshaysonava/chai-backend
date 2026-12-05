@@ -124,6 +124,52 @@ const getVideoById = asyncHandler(async (req, res) => {
 
 })
 
+const updateVideo = asyncHandler(async (req, res) => {
+      const { videoId } = req.params
+  //TODO: update video details like title, description, thumbnail
+
+     if(!videoId){
+      throw new ApiError(400, "VideoId Is must be provided ")
+    }
+    
+
+    // Validate MongoDB ObjectId
+  if (!mongoose.isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid VideoId");
+  }
 
 
-export { publishAVideo, getVideoById };
+
+  const videoPath = req.file?.path
+
+  if(!videoPath){
+    throw new ApiError(400, "file is require ")
+  }
+
+  const videoFile = await uploadOnCoudinary(videoPath)
+
+  if(!videoFile.url){
+     throw new ApiError(500, "Somthing went wrong wihle uploading videoFile");
+  }
+
+   const video = await Video.findByIdAndUpdate(
+      videoId,
+      {
+        $set: {
+          videoFile: videoFile.url,
+        },
+      },
+      {
+        new: true,
+      }
+    )
+
+    res
+    .status(200)
+    .json( new ApiResponse(200, video, "Your video is upadated sucessfully "))
+
+})
+
+
+
+export { publishAVideo, getVideoById, updateVideo };
