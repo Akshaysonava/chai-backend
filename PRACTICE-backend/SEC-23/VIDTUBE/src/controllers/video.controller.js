@@ -6,6 +6,7 @@ import {
   uploadOnCoudinary,
   deleteFromCloudinary,
 } from "../utils/cloudinary.js";
+import mongoose from "mongoose";
 
 const publishAVideo = asyncHandler(async (req, res) => {
   const { title, description, duration, views } = req.body;
@@ -94,4 +95,35 @@ try {
 
 });
 
-export { publishAVideo };
+const getVideoById = asyncHandler(async (req, res) => {
+    const { videoId } = req.params
+    //TODO: get video by id
+
+    if(!videoId){
+      throw new ApiError(400, "VideoId Is must be provided ")
+    }
+
+      // Validate MongoDB ObjectId
+  if (!mongoose.isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid VideoId");
+  }
+
+
+     const videoFound = await Video.findById(videoId);
+    
+      if (!videoFound) {
+        throw new ApiError(400, "video this videoId has not present   ");
+      }
+
+      if (!videoFound.isPublished) {
+        throw new ApiError(400, "video this videoId is not published yet  ");
+      }
+
+      return res.status(200)
+      .json(new ApiResponse(200, videoFound, "Video Found successfully"))
+
+})
+
+
+
+export { publishAVideo, getVideoById };

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { publishAVideo } from "../controllers/video.controller.js";
+import { getVideoById, publishAVideo } from "../controllers/video.controller.js";
 import { upload } from "../middlewares/multer.middlewares.js";
 
 const router = Router();
@@ -17,5 +17,7 @@ router.route("/publishVideo").post(
   ]),
   publishAVideo
 );
+
+router.route("/v/:videoId").get(getVideoById)
 
 export default router;
