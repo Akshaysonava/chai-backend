@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { byRefreshTokenGenrateNewAccessToken, logoutUser, loginUser, registerUser, changeCurrentPassword, getCurrentUser } from "../controllers/user.controller.js";
+import { byRefreshTokenGenrateNewAccessToken, logoutUser, loginUser, registerUser, changeCurrentPassword, getCurrentUser, updateAccountDetails } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middlewares.js"
 import { verifyJWT } from "../middlewares/auth.middlewares.js";
 
@@ -27,5 +27,6 @@ router.route("/genNewAccessToken").get(byRefreshTokenGenrateNewAccessToken)
 router.route("/logout").get(verifyJWT, logoutUser)
 router.route("/changePassword").post(verifyJWT, changeCurrentPassword)
 router.route("/currentUser").get(verifyJWT, getCurrentUser)
+router.route("/updateDetails").post(verifyJWT, updateAccountDetails)
 
 export default router

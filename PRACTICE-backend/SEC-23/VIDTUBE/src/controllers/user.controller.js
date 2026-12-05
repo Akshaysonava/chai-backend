@@ -122,6 +122,7 @@ const loginUser = asyncHandler(async (req, res) => {
   if (!email) {
     throw new ApiError(400, "Email is required ");
   }
+ 
 
   // check user is thier or not
   const user = await User.findOne({
@@ -261,7 +262,30 @@ const getCurrentUser = asyncHandler( async (req, res ) => {
 })
 
 const updateAccountDetails  = asyncHandler( async (req, res ) => {
-  
+  const {fullname, email} = req.body
+
+  if(!fullname || !email){
+    throw new ApiError(400, "Fullname and useranme si required ")
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user?._id,
+    {
+      $set: {
+        fullname,
+        email: email
+      }
+    },
+    { new: true }
+  ).select("-password -refreshToken")
+
+  user.fullname = fullname
+  user.email = email
+  await user.save({ validateBeforeSave : false })
+
+
+  return res.status(200).json(new ApiResponse(200, user, "account details updated successfully "))
+
 })
 
 const updateUserAvatar  = asyncHandler( async (req, res ) => {
