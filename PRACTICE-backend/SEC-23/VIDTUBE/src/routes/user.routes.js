@@ -24,6 +24,6 @@ router.route("/genNewAccessToken").get(byRefreshTokenGenrateNewAccessToken)
 
 // secured Routs 
 
-router.route("/logout").post(verifyJWT, logoutUser)
+router.route("/logout").get(verifyJWT, logoutUser)
 
 export default router
