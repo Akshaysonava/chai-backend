@@ -6,8 +6,7 @@ import {
   deleteFromCloudinary,
 } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import jwt from "jsonwebtoken"
-
+import jwt from "jsonwebtoken";
 
 const generateAccessssAndRefreshToken = async (userId) => {
   try {
@@ -20,7 +19,6 @@ const generateAccessssAndRefreshToken = async (userId) => {
     await user.save({ validateBeforeSave: false });
 
     return { accessToken, refreshToken };
-    
   } catch (error) {
     throw new ApiError(
       500,
@@ -122,7 +120,6 @@ const loginUser = asyncHandler(async (req, res) => {
   if (!email) {
     throw new ApiError(400, "Email is required ");
   }
- 
 
   // check user is thier or not
   const user = await User.findOne({
@@ -193,167 +190,261 @@ const logoutUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "User logged out successfully"));
 });
 
-const byRefreshTokenGenrateNewAccessToken = asyncHandler( async (req, res )  => {
-  
- const incomingRefreshToken =  req.cookies.refreshToken || req.body.refreshToken
+const byRefreshTokenGenrateNewAccessToken = asyncHandler(async (req, res) => {
+  const incomingRefreshToken =
+    req.cookies.refreshToken || req.body.refreshToken;
 
- if(!incomingRefreshToken){
-  throw new ApiError(401, "Refersh Tokne is Required ")
- } 
-
- try {
-  const decodedToken = jwt.verify(
-    incomingRefreshToken,
-    process.env.REFRESH_TOKEN_SECRET
-  )
-  const user = await User.findById(decodedToken?._id)
-
-  if(!user){
-    throw new ApiError(401, "Invalid Refresh Token ")
+  if (!incomingRefreshToken) {
+    throw new ApiError(401, "Refersh Tokne is Required ");
   }
 
-   if(incomingRefreshToken !== user?.refreshToken) {
-    throw new ApiError(401, "Invalid refresh token in db ")
-   }
+  try {
+    const decodedToken = jwt.verify(
+      incomingRefreshToken,
+      process.env.REFRESH_TOKEN_SECRET
+    );
+    const user = await User.findById(decodedToken?._id);
 
-   const options = {
-    httpOnly:  true,
-    secure: process.env.NODE_ENV === "production"
-   }
+    if (!user) {
+      throw new ApiError(401, "Invalid Refresh Token ");
+    }
 
-   const {accessToken, refreshToken : newRefreshToken} = await generateAccessssAndRefreshToken(user._id)
-   
-   return res
-   .status(200)
-   .cookie("accessToken", accessToken, options)
-   .cookie("refreshToken", newRefreshToken, options)
-   .json(
-    new ApiResponse(200, 
-      {accessToken, refreshToken: newRefreshToken},
-      "Access token refreshed successfully"
-    )
-   );
+    if (incomingRefreshToken !== user?.refreshToken) {
+      throw new ApiError(401, "Invalid refresh token in db ");
+    }
 
- } catch (error) {
-  throw new ApiError(500, "Something went wrong while refreshing access token")
- }
-})
+    const options = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    };
 
-const changeCurrentPassword = asyncHandler( async (req, res ) => {
-  const {oldPassword, newPassword} = req.body
+    const { accessToken, refreshToken: newRefreshToken } =
+      await generateAccessssAndRefreshToken(user._id);
 
-  const user = await User.findById(req.user?._id)
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken, options)
+      .cookie("refreshToken", newRefreshToken, options)
+      .json(
+        new ApiResponse(
+          200,
+          { accessToken, refreshToken: newRefreshToken },
+          "Access token refreshed successfully"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(
+      500,
+      "Something went wrong while refreshing access token"
+    );
+  }
+});
 
-  const isPasswordValid = await user.isPasswordCorrect(oldPassword)
+const changeCurrentPassword = asyncHandler(async (req, res) => {
+  const { oldPassword, newPassword } = req.body;
 
-  if(!isPasswordValid) {
-    throw new ApiError(401, "Old password is incorrect ")
+  const user = await User.findById(req.user?._id);
+
+  const isPasswordValid = await user.isPasswordCorrect(oldPassword);
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, "Old password is incorrect ");
   }
 
-  user.password = newPassword
+  user.password = newPassword;
 
-  await user.save({ validateBeforeSave : false })
+  await user.save({ validateBeforeSave: false });
 
-  return res.status(200).json(new ApiResponse(200, {}, "Password changed successsfully "))
-})
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Password changed successsfully "));
+});
 
-const getCurrentUser = asyncHandler( async (req, res ) => {
-  return res.status(200).json(new ApiResponse(200, req.user, "Current user details "))
-})
+const getCurrentUser = asyncHandler(async (req, res) => {
+  return res
+    .status(200)
+    .json(new ApiResponse(200, req.user, "Current user details "));
+});
 
-const updateAccountDetails  = asyncHandler( async (req, res ) => {
-  const {fullname, email} = req.body
+const updateAccountDetails = asyncHandler(async (req, res) => {
+  const { fullname, email } = req.body;
 
-  if(!fullname || !email){
-    throw new ApiError(400, "Fullname and useranme si required ")
+  if (!fullname || !email) {
+    throw new ApiError(400, "Fullname and useranme si required ");
   }
-
 
   // This code check exist email and update it (AI)
   const existingUser = await User.findOne({
-  email,
-  _id: { $ne: req.user._id }
-});
+    email,
+    _id: { $ne: req.user._id },
+  });
 
-if (existingUser) {
-  throw new ApiError(409, "Email already exists");
-}
+  if (existingUser) {
+    throw new ApiError(409, "Email already exists");
+  }
 
   const user = await User.findByIdAndUpdate(
     req.user?._id,
     {
       $set: {
         fullname,
-        email
-      }
+        email,
+      },
     },
     { new: true, runValidators: true }
-  ).select("-password -refreshToken")
+  ).select("-password -refreshToken");
 
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "account details updated successfully "));
+});
 
+const updateUserAvatar = asyncHandler(async (req, res) => {
+  const avatarLocalPath = req.file?.path;
 
-
-  return res.status(200).json(new ApiResponse(200, user, "account details updated successfully "))
-
-})
-
-const updateUserAvatar  = asyncHandler( async (req, res ) => {
-  const avatarLocalPath = req.file?.path
-
-  if(!avatarLocalPath){
-    throw new ApiError(400, "File is required ")
+  if (!avatarLocalPath) {
+    throw new ApiError(400, "File is required ");
   }
 
-   const avatar = await uploadOnCoudinary(avatarLocalPath)
+  const avatar = await uploadOnCoudinary(avatarLocalPath);
 
-   if(!avatar.url) {
-    throw new ApiError(500, "Somthing went wrong wihle uploading avaatar")
-   }
-
-   const user = await User.findByIdAndUpdate(
-    req.user?._id,
-    {
-      $set : {
-        avatar: avatar.url
-      }
-    },
-    {
-      new: true
-    }
-   ).select("-password -refreshToken")
-
-   res.status(200).json(new ApiResponse(200, user, "Avatar updated Succesfully"))
-
-})
-
-
-const  upadateUserCoverImage  = asyncHandler( async (req, res ) => {
-  const coverImageLocalPath = req.file?.path
-
-  if(!coverImageLocalPath){
-    throw new ApiError(400, "File is required ")
+  if (!avatar.url) {
+    throw new ApiError(500, "Somthing went wrong wihle uploading avaatar");
   }
 
-   const coverImage = await uploadOnCoudinary(coverImageLocalPath)
-
-   if(!coverImage.url) {
-    throw new ApiError(500, "Somthing went wrong wihle uploading avaatar")
-   }
-
-   const user = await User.findByIdAndUpdate(
+  const user = await User.findByIdAndUpdate(
     req.user?._id,
     {
-      $set : {
-        coverImage: coverImage.url
-      }
+      $set: {
+        avatar: avatar.url,
+      },
     },
     {
-      new: true
+      new: true,
     }
-   ).select("-password -refreshToken")
+  ).select("-password -refreshToken");
 
-   res.status(200).json(new ApiResponse(200, user, "coverImage updated Succesfully"))
+  res
+    .status(200)
+    .json(new ApiResponse(200, user, "Avatar updated Succesfully"));
+});
 
-})
+const upadateUserCoverImage = asyncHandler(async (req, res) => {
+  const coverImageLocalPath = req.file?.path;
 
-export { registerUser, loginUser, byRefreshTokenGenrateNewAccessToken, logoutUser , changeCurrentPassword, getCurrentUser, upadateUserCoverImage , updateAccountDetails , updateUserAvatar   };
+  if (!coverImageLocalPath) {
+    throw new ApiError(400, "File is required ");
+  }
+
+  const coverImage = await uploadOnCoudinary(coverImageLocalPath);
+
+  if (!coverImage.url) {
+    throw new ApiError(500, "Somthing went wrong wihle uploading avaatar");
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user?._id,
+    {
+      $set: {
+        coverImage: coverImage.url,
+      },
+    },
+    {
+      new: true,
+    }
+  ).select("-password -refreshToken");
+
+  res
+    .status(200)
+    .json(new ApiResponse(200, user, "coverImage updated Succesfully"));
+});
+
+const getUserChannelprofile = asyncHandler(async (req, res) => {
+  const { username } = req.params;
+
+  if (!username?.trim()) {
+    throw new ApiError(400, "Username is required");
+  }
+
+  const channel = await User.aggregate([
+    {
+      $match: {
+        username: username?.toLowerCase(),
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "channel",
+        as: "subscribers",
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "subscriber",
+        as: "subscribedTo",
+      },
+    },
+    {
+      $addFields: {
+        subscriberCount: {
+          $size: "$subscribers",
+        },
+        channelsSubscribedToCount: {
+          $size: "$subscribedTo",
+        },
+        isSubscribed: {
+          $cond: {
+            if: { $in: [req.user?._id, "$subscribers.subscriber"] },
+            then: true,
+            else: false,
+          },
+        },
+      },
+    },
+    // Project only the necessary data
+    {
+      $project: {
+        fullname: 1,
+        username: 1,
+        avatar: 1,
+        subscriberCount: 1,
+        channelsSubscribedToCount: 1,
+        isSubscribed: 1,
+        email: 1,
+      },
+    },
+  ]);
+
+  console.log(channel.length);
+
+  if (!channel?.length) {
+    throw new ApiError(404, "Channel not found ");
+  }
+
+  return res.status(200).json( new ApiResponse(
+    200, 
+    channel[0],
+    "Channel profile fetched successfully"
+  ))
+
+  
+});
+
+const getWatchHistory = asyncHandler(async (req, res) => {});
+export {
+  registerUser,
+  loginUser,
+  byRefreshTokenGenrateNewAccessToken,
+  logoutUser,
+  changeCurrentPassword,
+  getCurrentUser,
+  upadateUserCoverImage,
+  updateAccountDetails,
+  updateUserAvatar,
+  getUserChannelprofile,
+  getWatchHistory,
+};
