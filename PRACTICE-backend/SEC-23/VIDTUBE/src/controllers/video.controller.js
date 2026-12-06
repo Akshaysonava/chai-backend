@@ -9,12 +9,12 @@ import {
 import mongoose from "mongoose";
 
 const publishAVideo = asyncHandler(async (req, res) => {
-  const { title, description, duration, views } = req.body;
+  const { title, description,  views } = req.body;
   // TODO: get video, upload to cloudinary, create video
 
   // validation
   if (
-    [title, description, duration, views].some((field) => field?.trim() === "")
+    [title, description,  views].some((field) => field?.trim() === "")
   ) {
     throw new ApiError(400, "All Fields are required");
   }
@@ -38,6 +38,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
   try {
     videoFile = await uploadOnCoudinary(videoPath);
     console.log("Uploaded video", videoFile);
+    console.log("Uploaded video", videoFile.duration);
   } catch (error) {
     console.log("Error uploading video ", error);
     throw new ApiError(500, "Failed to upload videooo");
@@ -56,7 +57,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
       title,
       description,
       views,
-      duration,
+      duration: videoFile.duration,
       videoFilePublicId: videoFile.public_id,
       videoFile: videoFile.url,
       thumbnail: thumbnail?.url || "",
