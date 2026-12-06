@@ -19,6 +19,8 @@ const publishAVideo = asyncHandler(async (req, res) => {
     throw new ApiError(400, "All Fields are required");
   }
 
+  //  console.log("all request", req.fil);
+  
   const existedUser = await Video.findOne({
     $or: [{ title }, { description }],
   });
@@ -101,6 +103,8 @@ const getVideoById = asyncHandler(async (req, res) => {
     throw new ApiError(400, "VideoId Is must be provided ");
   }
 
+  console.log(mongoose.isValidObjectId(videoId));
+  
   // Validate MongoDB ObjectId
   if (!mongoose.isValidObjectId(videoId)) {
     throw new ApiError(400, "Invalid VideoId");
