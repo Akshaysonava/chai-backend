@@ -19,7 +19,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
     throw new ApiError(400, "All Fields are required");
   }
 
-  //  console.log("all request", req.fil);
+   console.log("all request", req.files);
   
   const existedUser = await Video.findOne({
     $or: [{ title }, { description }],
@@ -29,6 +29,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
     throw new ApiError(400, "User with tilte or decription  already exists ");
   }
 
+  
   const videoPath = req.files?.videoFile?.[0].path;
   const thumbnailPath = req.files?.thumbnail?.[0].path;
 
@@ -39,8 +40,8 @@ const publishAVideo = asyncHandler(async (req, res) => {
   let videoFile;
   try {
     videoFile = await uploadOnCoudinary(videoPath);
-    console.log("Uploaded video", videoFile);
-    console.log("Uploaded video", videoFile.duration);
+    // console.log("Uploaded video", videoFile);
+    console.log(" video details", videoFile);
   } catch (error) {
     console.log("Error uploading video ", error);
     throw new ApiError(500, "Failed to upload videooo");
@@ -49,7 +50,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
   let thumbnail;
   try {
     thumbnail = await uploadOnCoudinary(thumbnailPath);
-    console.log("Uploaded tumbnail ", thumbnailPath);
+    // console.log("Uploaded tumbnail ", thumbnailPath);
   } catch (error) {
     console.log("Error uploading thumbnail ", error);
     throw new ApiError(500, "Failed to upload thumbNaill ");
