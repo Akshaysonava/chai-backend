@@ -156,6 +156,7 @@ const updateVideo = asyncHandler(async (req, res) => {
     {
       $set: {
         videoFile: videoFile.url,
+        duration: videoFile.duration,
       },
     },
     {
