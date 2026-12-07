@@ -19,7 +19,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
     throw new ApiError(400, "All Fields are required");
   }
 
-   console.log("all request", req.files);
+  //  console.log("all request", req.files);
   
   const existedUser = await Video.findOne({
     $or: [{ title }, { description }],
@@ -72,6 +72,9 @@ const publishAVideo = asyncHandler(async (req, res) => {
     if (!uploadedVideo) {
       throw new ApiError(500, "Something went wrong  while Publish a Video  ");
     }
+
+    console.log(uploadedVideo);
+    
 
     return res
       .status(201)
