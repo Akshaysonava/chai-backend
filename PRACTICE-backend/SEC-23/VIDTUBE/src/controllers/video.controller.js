@@ -192,7 +192,7 @@ const deleteVideo = asyncHandler(async (req, res) => {
 
   // Delete video from Cloudinary
   const videoDelete = await deleteFromCloudinary(
-    video.videoFilePublicId,  "image"
+    video.videoFilePublicId,  "video"
   );
   
   

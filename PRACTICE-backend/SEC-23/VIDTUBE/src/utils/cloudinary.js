@@ -39,7 +39,7 @@ const deleteFromCloudinary = async (publicId, resourceType = "image") => {
     if (!publicId) return null;
 
     const result = await cloudinary.uploader.destroy(publicId, {
-      resource_type: "image"
+      resource_type: "video"
     });
 
     console.log("Deleted from Cloudinary:", result);
