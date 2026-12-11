@@ -61,16 +61,19 @@ const userSchema = new Schema(
 //     next()
 // })
 
+// .pre here use for before saving the user to the database, we want to hash the password if it has been modified. this.isModified("password") checks if the password field has been modified. If it has't been modified, we hash the password using bvrypt.hash(this.password, 10) and then call next() to procee
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
 
   this.password = await bcrypt.hash(this.password, 10);
 });
 
+// Method to compare the provided password with the hashed password stored in the database
 userSchema.methods.isPasswordCorrect = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
 
+// Method to generate an access token for the user 
 userSchema.methods.generateAccessToken = function () {
   //short lived access token give to users
   return jwt.sign(
@@ -85,6 +88,7 @@ userSchema.methods.generateAccessToken = function () {
   );
 };
 
+// Method to generate a refresh token for the user 
 userSchema.methods.generateRefreshToken = function () {
   //short lived access token give to users
   return jwt.sign(
@@ -95,8 +99,5 @@ userSchema.methods.generateRefreshToken = function () {
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRY }
   );
 };
-
-
-userSchema.index({email : 1, createdAt: -1})
 
 export const User = mongoose.model("User", userSchema);
