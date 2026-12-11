@@ -9,7 +9,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 
-const generateAccessssAndRefreshToken = async (userId) => {
+export const generateAccessssAndRefreshToken = async (userId) => {
   try {
     const user = await User.findById(userId);
 
@@ -28,7 +28,7 @@ const generateAccessssAndRefreshToken = async (userId) => {
   }
 };
 
-const registerUser = asyncHandler(async (req, res) => {
+export const registerUser = asyncHandler(async (req, res) => {
   const { fullname, username, email, password } = req.body;
 
   // validation
@@ -113,7 +113,7 @@ const registerUser = asyncHandler(async (req, res) => {
   }
 });
 
-const loginUser = asyncHandler(async (req, res) => {
+export const loginUser = asyncHandler(async (req, res) => {
   // get data from body
   const { email, username, password } = req.body;
 
@@ -168,7 +168,7 @@ const loginUser = asyncHandler(async (req, res) => {
     );
 });
 
-const logoutUser = asyncHandler(async (req, res) => {
+export const logoutUser = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(
     req.user._id,
     {
@@ -191,7 +191,7 @@ const logoutUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "User logged out successfully"));
 });
 
-const byRefreshTokenGenrateNewAccessToken = asyncHandler(async (req, res) => {
+export const byRefreshTokenGenrateNewAccessToken = asyncHandler(async (req, res) => {
   const incomingRefreshToken =
     req.cookies.refreshToken || req.body.refreshToken;
 
@@ -241,7 +241,7 @@ const byRefreshTokenGenrateNewAccessToken = asyncHandler(async (req, res) => {
   }
 });
 
-const changeCurrentPassword = asyncHandler(async (req, res) => {
+export const changeCurrentPassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword } = req.body;
 
   const user = await User.findById(req.user?._id);
@@ -261,13 +261,13 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "Password changed successsfully "));
 });
 
-const getCurrentUser = asyncHandler(async (req, res) => {
+export const getCurrentUser = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, req.user, "Current user details "));
 });
 
-const updateAccountDetails = asyncHandler(async (req, res) => {
+export const updateAccountDetails = asyncHandler(async (req, res) => {
   const { fullname, email } = req.body;
 
   if (!fullname || !email) {
@@ -300,7 +300,7 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, user, "account details updated successfully "));
 });
 
-const updateUserAvatar = asyncHandler(async (req, res) => {
+export const updateUserAvatar = asyncHandler(async (req, res) => {
   const avatarLocalPath = req.file?.path;
 
   if (!avatarLocalPath) {
@@ -330,7 +330,7 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, user, "Avatar updated Succesfully"));
 });
 
-const upadateUserCoverImage = asyncHandler(async (req, res) => {
+export const upadateUserCoverImage = asyncHandler(async (req, res) => {
   const coverImageLocalPath = req.file?.path;
 
   if (!coverImageLocalPath) {
@@ -360,7 +360,7 @@ const upadateUserCoverImage = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, user, "coverImage updated Succesfully"));
 });
 
-const getUserChannelprofile = asyncHandler(async (req, res) => {
+export const getUserChannelprofile = asyncHandler(async (req, res) => {
   const { username } = req.params;
 
   if (!username?.trim()) {
@@ -433,7 +433,7 @@ const getUserChannelprofile = asyncHandler(async (req, res) => {
     );
 });
 
-const getWatchHistory = asyncHandler(async (req, res) => {
+export const getWatchHistory = asyncHandler(async (req, res) => {
   const user = await User.aggregate([
     {
       $match: {
@@ -480,16 +480,3 @@ const getWatchHistory = asyncHandler(async (req, res) => {
   return res.status(200).json( new ApiResponse(200 , user[0]?.watchHistory, "Watch History fetched successfully "))
 });
 
-export {
-  registerUser,
-  loginUser,
-  byRefreshTokenGenrateNewAccessToken,
-  logoutUser,
-  changeCurrentPassword,
-  getCurrentUser,
-  upadateUserCoverImage,
-  updateAccountDetails,
-  updateUserAvatar,
-  getUserChannelprofile,
-  getWatchHistory,
-};
