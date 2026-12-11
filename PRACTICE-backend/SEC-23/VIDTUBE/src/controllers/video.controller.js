@@ -8,7 +8,7 @@ import {
 } from "../utils/cloudinary.js";
 import mongoose from "mongoose";
 
-const publishAVideo = asyncHandler(async (req, res) => {
+export const publishAVideo = asyncHandler(async (req, res) => {
   const { title, description,  views } = req.body;
   // TODO: get video, upload to cloudinary, create video
 
@@ -99,7 +99,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
   }
 });
 
-const getVideoById = asyncHandler(async (req, res) => {
+export const getVideoById = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
   //TODO: get video by id
 
@@ -129,7 +129,7 @@ const getVideoById = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, videoFound, "Video Found successfully"));
 });
 
-const updateVideo = asyncHandler(async (req, res) => {
+export const updateVideo = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
   //TODO: update video details like title, description, thumbnail
 
@@ -172,7 +172,7 @@ const updateVideo = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, video, "Your video is upadated sucessfully "));
 });
 
-const deleteVideo = asyncHandler(async (req, res) => {
+export const deleteVideo = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
   //TODO: delete video
 
@@ -225,8 +225,3 @@ const deleteVideo = asyncHandler(async (req, res) => {
 
 });
 
- 
-   
-
-
-export { publishAVideo, getVideoById, updateVideo, deleteVideo };
